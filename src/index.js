@@ -372,6 +372,21 @@ async function handleApi(request, env, url) {
     return json({ ok: true }, 200, { "set-cookie": "session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0" });
   }
 
+  if (url.pathname === "/api/zones" && request.method === "POST") {
+    const body = await request.json();
+    const token = String(body.token || "").trim();
+    if (!token) return error("请先粘贴 Cloudflare API Token");
+    const zones = await cf(env, token, "/zones?per_page=100&status=active");
+    return json({
+      zones: (zones || []).map((zone) => ({
+        id: zone.id,
+        name: zone.name,
+        accountId: zone.account?.id || "",
+        accountName: zone.account?.name || "",
+      })),
+    });
+  }
+
   if (url.pathname === "/api/setup" && request.method === "POST") {
     const body = await request.json();
     const domain = String(body.domain || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");

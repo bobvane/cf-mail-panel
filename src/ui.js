@@ -45,15 +45,16 @@ export const HTML = `<!doctype html>
 
   <section id="setupCard" class="card hidden">
     <h2>首次设置</h2>
-    <p class="hint">填好下面几项，面板会自动配置邮箱 DNS 和 Cloudflare Email Routing。你不需要手动添加任何 DNS 记录。</p>
-    <label>你的域名</label>
-    <input id="domain" placeholder="例如 example.com">
+    <p class="hint">先粘贴 API Token，面板会读出你托管在 Cloudflare 的域名列表，你选择一个域名即可，不用手填。之后面板会自动配置邮箱 DNS 和 Email Routing，你不需要手动添加任何 DNS 记录。</p>
+    <label>Cloudflare API Token</label>
+    <input id="cfToken" type="password" placeholder="粘贴最小权限 API Token">
+    <p class="hint">创建方法：Cloudflare 后台 → 我的个人资料 → API 令牌 → 创建令牌 → 自定义令牌。权限只选：区域 DNS 编辑、区域 Email Routing Rules 编辑、帐户 Email Routing Addresses 编辑；区域资源包含你想用的域名。不要使用 Global API Key。</p>
+    <button id="loadZonesBtn" class="secondary">读取我的域名列表</button>
+    <label>选择使用哪个域名</label>
+    <select id="domain"><option value="">先读取域名列表</option></select>
     <label>转发到哪个现有邮箱</label>
     <input id="defaultTarget" type="email" placeholder="例如 your-name@gmail.com">
     <p class="hint">Cloudflare 会给这个邮箱发一封验证邮件，点开链接验证后才能收到转发。</p>
-    <label>Cloudflare API Token</label>
-    <input id="cfToken" type="password" placeholder="粘贴最小权限 API Token">
-    <p class="hint">创建方法：Cloudflare 后台 → 我的个人资料 → API 令牌 → 创建令牌 → 自定义令牌。权限只选：区域 DNS 编辑、区域 Email Routing Rules 编辑、帐户 Email Routing Addresses 编辑；区域资源只选你的域名。不要使用 Global API Key。</p>
     <label>Worker 名称</label>
     <input id="workerName" placeholder="cf-mail-panel">
     <p class="hint">一般不用改。面板会把整个域名的邮件交给这个 Worker 处理。</p>
@@ -166,6 +167,15 @@ $('authBtn').onclick=async()=>{
   }catch(e){showMsg(e.message,false)}
 };
 $('logoutBtn').onclick=async()=>{await api('/api/logout',{method:'POST',body:'{}'});await load()};
+$('loadZonesBtn').onclick=async()=>{
+  try{
+    $('loadZonesBtn').disabled=true;$('loadZonesBtn').textContent='正在读取域名…';
+    const r=await api('/api/zones',{method:'POST',body:JSON.stringify({token:$('cfToken').value})});
+    if(!r.zones.length)throw new Error('没有读到可用域名。请确认域名已托管到 Cloudflare，且 Token 的区域资源包含该域名。');
+    $('domain').innerHTML=r.zones.map(z=>'<option value="'+esc(z.name)+'">'+esc(z.name)+(z.accountName?'（'+esc(z.accountName)+'）':'')+'</option>').join('');
+    showMsg('已读取 '+r.zones.length+' 个域名，请选择要使用的域名。');
+  }catch(e){showMsg(e.message,false)}finally{$('loadZonesBtn').disabled=false;$('loadZonesBtn').textContent='读取我的域名列表'}
+};
 $('setupBtn').onclick=async()=>{
   try{
     $('setupBtn').disabled=true;$('setupBtn').textContent='正在自动配置…';
