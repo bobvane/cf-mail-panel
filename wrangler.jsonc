@@ -1,0 +1,1 @@
+{"$schema":"node_modules/wrangler/config-schema.json","compatibility_date":"2025-01-01","kv_namespaces":[{"binding":"KV","id":"00000000000000000000000000000000"}],"main":"src/index.js","name":"cf-mail-panel"}
