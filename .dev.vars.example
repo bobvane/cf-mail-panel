@@ -1,3 +1,0 @@
-# Optional but recommended: a long random string used to encrypt the stored Cloudflare API token.
-# If left empty, the panel generates and stores one automatically.
-SESSION_SECRET=
