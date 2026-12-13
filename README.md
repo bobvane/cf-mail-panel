@@ -57,3 +57,7 @@ CF Mail Panel 把这些收进一个 Web 面板：
 ## 许可证
 
 MIT
+
+## 版本
+
+当前版本：`v0.1.0`。版本记录见 [CHANGELOG.md](CHANGELOG.md)，发布与恢复规则见 [VERSIONING.md](VERSIONING.md)。每个正式版本都会发布到 GitHub Releases，可恢复到上一版本。
